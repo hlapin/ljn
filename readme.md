@@ -69,3 +69,24 @@ Speialized ontology for uncertainty (A is/is not B)
 VIAF?
 CTS links to documents available in epidoc/tei?
 
+
+
+## Website prototype
+
+The website is built from `xml/`. Corrections made in its form stay in the browser where they were typed and do not change the files here.
+
+- `site/index.html`: the page
+- `tools/check.py`: checks ids, pointers and the TEI/JSON conversion
+- `tools/build.py`: turns the TEI into the JSON that the page loads
+
+To see it on your own computer (Python 3, nothing to install):
+
+```
+python3 tools/check.py
+python3 tools/build.py
+python3 -m http.server 8000 --directory _site
+```
+
+Then open http://localhost:8000.
+
+GitHub Actions publishes the site after each merge into `main`. In the repository's Settings, under Pages, the source must be "GitHub Actions".
