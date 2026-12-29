@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Names lexicon prototype</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600&family=Noto+Serif:wght@400;600&family=Noto+Serif+Hebrew:wght@400;600&family=Noto+Naskh+Arabic&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17120f);--ink:light-dark(#1c1613,#f1e9e4);--mut:light-dark(#6a5b54,#b5a59c);--line:light-dark(#dccfc8,#40342e);--soft:light-dark(#f6efeb,#241c18);--head:light-dark(#6b1f2a,#4c141d);--link:light-dark(#8c1f30,#f0a3a9);--warn:light-dark(#fff0c2,#463608)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans",sans-serif;overflow-x:clip}
+header{background:var(--head);color:#fff;padding:14px 20px}
+header h1{font:600 26px/1.1 "Noto Serif",serif;margin:0 0 4px}header p{margin:0 0 10px;font-size:14px;max-width:90ch}
+input,select,textarea,button{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:9px 10px;min-height:44px}
+textarea{width:100%;font-family:"Noto Serif","Noto Serif Hebrew","Noto Naskh Arabic",serif}
+button{cursor:pointer}button.go{background:var(--head);color:#fff;border-color:var(--head)}
+:focus-visible{outline:3px solid #d98a2b;outline-offset:1px}
+#q{width:100%;color:var(--ink);font-size:18px}
+#fl{display:flex;flex-wrap:wrap;gap:8px;padding:12px 20px;border-bottom:1px solid var(--line);background:var(--soft);align-items:center}
+#fl input[type=number]{width:100px}#fl label{display:flex;gap:6px;align-items:center;font-size:14px}#fl label input[type=checkbox]{min-height:0;width:18px;height:18px}
+main{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
+#list{border-inline-end:1px solid var(--line)}
+#cnt{padding:10px 20px;margin:0;color:var(--mut);font-size:14px}
+#rows button{display:block;width:100%;text-align:start;border:0;border-top:1px solid var(--line);border-radius:0;padding:9px 20px}
+#rows button[aria-current=true]{background:var(--soft);box-shadow:inset 4px 0 var(--link)}
+#rows small{display:block;color:var(--mut);font-size:13.5px}
+#more{margin:12px 20px}
+.src,.lem{font-family:"Noto Serif","Noto Serif Hebrew","Noto Naskh Arabic",serif}
+#rec{padding:18px 24px 60px;position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto}
+h2{font:600 30px/1.15 "Noto Serif","Noto Serif Hebrew","Noto Naskh Arabic",serif;margin:0}h3{font-size:16px;margin:22px 0 6px}
+dl{display:grid;grid-template-columns:130px minmax(0,1fr);gap:7px 14px;margin:16px 0}dt{color:var(--mut);font-size:14px;padding-top:2px}dd{margin:0}
+a{color:var(--link)}sup a{padding:0 2px;font-size:12px}.mut{color:var(--mut);font-size:14px}
+.warn{background:var(--warn);padding:10px 14px;border-radius:4px;margin:12px 0;font-size:14.5px}.warn ul{margin:4px 0 0;padding-inline-start:20px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+#rec ol{padding-inline-start:0;list-style:none;font-size:15px}#rec ol li{margin:6px 0}
+form label.f{display:block;margin:12px 0 0;font-size:14px;color:var(--mut)}form label.f>*{display:block;width:100%;margin-top:3px;color:var(--ink)}
+.rel{border:1px solid var(--line);padding:10px;border-radius:4px;margin:8px 0;display:grid;grid-template-columns:1fr 1fr;gap:8px}.rel b,.rel .hits{grid-column:1/-1}.hits button{display:block;width:100%;text-align:start;min-height:36px;padding:5px 10px}
+pre{background:var(--soft);padding:12px;overflow:auto;font-size:13px;max-height:420px}
+#close{display:none}
+@media(max-width:760px){main{display:block}#list{border:0}#rec{display:none;position:static;max-height:none;padding:16px}body.open #rec{display:block}body.open #list,body.open #fl{display:none}#close{display:inline-block}dl{grid-template-columns:1fr;gap:2px}dd{margin-bottom:8px}.rel{grid-template-columns:1fr}}
+</style></head><body>
+<header><h1>Lexicon of Jewish Names</h1><p>Prototype built from the TEI files. Edits stay in this browser and nothing is sent to GitHub.</p>
+<input id="q" type="search" placeholder="Search a name, place, source or description in any script" aria-label="Search" autocomplete="off"></header>
+<div id="fl">
+<select id="fs" aria-label="Sex"><option value="">Any sex</option><option value="F">Female</option><option value="M">Male</option></select>
+<select id="fv" aria-label="Volume"><option value="">All volumes</option><option>1</option><option>2</option><option>3</option><option>4</option></select>
+<select id="fg" aria-label="Name origin"></select><select id="fp" aria-label="Provenance"></select>
+<label>From <input id="d1" type="number" placeholder="-100"></label><label>to <input id="d2" type="number" placeholder="70"></label>
+<label><input id="fr" type="checkbox">Has family links</label><label><input id="fw" type="checkbox">Needs checking</label><label><input id="fe" type="checkbox">Edited here</label>
+<button id="clr" type="button">Clear</button></div>
+<main><section id="list"><p id="cnt" role="status">Loading the records…</p><div id="rows"></div><button id="more" hidden>Show 100 more</button></section>
+<article id="rec" aria-live="polite"><p class="mut">Choose a person from the list to see the record.</p></article></main>
+<script>{
+const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const G={B:'Biblical',G:'Greek',L:'Latin',P:'Persian','S-H':'Semitic, Hebrew script','S-G':'Semitic, Greek script',A:'Arabic',I:'Iranian',E:'Egyptian',Ha_Names:'Names with Ha-'};
+const FI=[['written','Name as written','O'],['desc','Description','Ds'],['findspot','Find','F'],['provenance','Provenance',''],['bibl','Source','S'],['addl-Descr','Explanation','E'],['floruit','Date','D']];
+const nz=s=>s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/ς/g,'σ').replace(/[ʿʾ‘’'`]/g,'');
+// a breathing typed before its letter: show it on the letter
+const fx=s=>s.replace(/(?<!\p{L}\p{M}*)([\u0313\u0314\u0300\u0301]+)(\p{L})/gu,'$2$1').normalize('NFC');
+const flat=v=>v.map(s=>typeof s=='string'?s:flat(s.s||[])).join('');
+const KEY='lexicon-proto-edits';let ED={};try{ED=JSON.parse(localStorage[KEY]||'{}')}catch{}
+let P=[],N=[],T={},M={},IN={},hits=[],shown=100,cur=null,form=null;
+const lem=(p,en)=>{const l=(p.f.lemma||[]).find(x=>((x.a||{})['xml:lang']=='en')==en);return l?flat(l.v):''};
+const nm=p=>lem(p,true)||N[p.k]?.label||'(no name)';
+const label=p=>nm(p)+' ('+(p.num||'?')+')';
+const rels=v=>v.flatMap(s=>typeof s=='string'?[]:s.r?[s]:rels(s.s||[]));
+const allRels=p=>Object.values(p.f).flat().flatMap(x=>rels(x.v));
+const val=(p,k)=>(p.f[k]||[]).map(x=>flat(x.v)).join(' ').trim();
+const idx=p=>{p._s=nz([nm(p),lem(p,false),p.num,...FI.map(f=>val(p,f[0]))].join(' '));p._r=allRels(p).some(r=>r.r.length)};
+const link=()=>{IN={};for(const p of P)for(const r of allRels(p))for(const i of r.r)(IN[i]??=[]).push([p.id,flat(r.s)])};
+const dt=d=>{const y=n=>n<0?-n+' BCE':n+' CE';return !d?'':d[0]==null?'before '+y(d[1]):d[1]==null?'after '+y(d[0]):d[0]==d[1]?y(d[0]):y(d[0])+' to '+y(d[1])};
+function apply(e){for(const n of Object.values(e.notes||{}))T[n.id]=n;const p=e.p;p._e=1;if(M[p.id]){const i=P.indexOf(M[p.id]);P[i]=p}else{const i=P.findLastIndex(x=>x.k==p.k);P.splice(i+1,0,p)}M[p.id]=p;idx(p)}
+function filter(){const q=nz($('q').value).split(/\s+/).filter(Boolean),a=$('d1').value,b=$('d2').value;
+ hits=P.filter(p=>(!$('fs').value||val(p,'sex')==$('fs').value)&&(!$('fv').value||p.vol==$('fv').value)&&(!$('fg').value||p.g==$('fg').value)&&(!$('fp').value||val(p,'provenance')==$('fp').value)&&(!$('fr').checked||p._r)&&(!$('fw').checked||p.w)&&(!$('fe').checked||p._e)&&((a===''&&b==='')||(p.d&&(a===''||(p.d[1]??9999)>=+a)&&(b===''||(p.d[0]??-9999)<=+b)))&&q.every(w=>p._s.includes(w)));
+ if(q.length){const r=p=>{const n=nz(nm(p)),o=nz(lem(p,false));return n==q[0]||o==q[0]?0:n.startsWith(q[0])||o.startsWith(q[0])?1:2};hits=hits.map(p=>[r(p),p]).sort((x,y)=>x[0]-y[0]).map(x=>x[1])}
+ shown=100;list()}
+function list(){$('cnt').textContent=hits.length.toLocaleString()+' of '+P.length.toLocaleString()+' people';
+ $('rows').innerHTML=hits.slice(0,shown).map(p=>`<button data-id="${E(p.id)}" aria-current="${p.id==cur}"><b>${E(label(p))}</b> <span class="lem"><bdi>${E(fx(lem(p,false)))}</bdi></span>${p._e?' · edited':''}<small>Vol. ${p.vol} · ${E([val(p,'desc'),val(p,'findspot'),val(p,'provenance'),val(p,'floruit')].filter(x=>/[\p{L}\p{N}]/u.test(x)).join(' · ')||'no details')}</small></button>`).join('');
+ $('more').hidden=hits.length<=shown}
+function html(v,fn){return v.map(s=>{if(typeof s=='string')return E(fx(s));if(s.n)return s.n.map(i=>{let k=fn.indexOf(i);if(k<0)k=fn.push(i)-1;return `<sup><a href="#fn" data-fn="${k}">${k+1}</a></sup>`}).join('');
+ if(s.r){const h=html(s.s,fn),r=s.r.filter(i=>M[i]);return r.length?`<a href="#${E(r[0])}" data-p="${E(r[0])}">${h}</a>`+r.slice(1).map(i=>` <a href="#${E(i)}" data-p="${E(i)}">[also ${E(label(M[i]))}, vol. ${M[i].vol}]</a>`).join(''):h+' <span class="mut">[no link]</span>'}
+ return html(s.s||[],fn)}).join('')}
+function show(id){const p=M[id];if(!p)return;cur=id;form=null;document.body.classList.add('open');const fn=[];
+ const rows=FI.filter(f=>p.f[f[0]]).map(f=>`<dt>${f[1]}</dt><dd class="src"><bdi>${p.f[f[0]].map(x=>html(x.v,fn)).join(' ')}</bdi></dd>`).join('');
+ $('rec').innerHTML=`<button id="close" data-a="close">Back to the list</button><h2>${E(label(p))} <bdi>${E(fx(lem(p,false)))}</bdi></h2>
+ <p class="mut">Volume ${p.vol}${p.add?` (addition to volume ${p.add})`:''} · ${E(G[p.g]||p.g)} · ${val(p,'sex')=='F'?'Female':val(p,'sex')=='M'?'Male':E(val(p,'sex'))}${p.d?' · '+dt(p.d):''}</p>
+ ${p._e?'<p class="mut"><b>Edited in this browser.</b></p>':''}
+ <dl>${rows}</dl>${IN[id]?.length?`<h3>Mentioned by</h3><p>${IN[id].map(([i,t])=>M[i]?`<a href="#${E(i)}" data-p="${E(i)}">${E(label(M[i]))}</a> <span class="mut">as “${E(t)}”</span>`:'').join('<br>')}</p>`:''}
+ ${fn.length?`<h3>Notes</h3><ol>${fn.map((i,k)=>`<li id="fn${k}">${k+1}. <span class="src">${T[i]?html(T[i].v,[]):'Loading…'}</span></li>`).join('')}</ol>`:''}
+ ${p.w?`<div class="warn"><b>To check</b><ul>${p.w.map(x=>`<li>${E(x)}</li>`).join('')}</ul></div>`:''}
+ <div class="bar"><button class="go" data-a="edit">Correct this record</button><button data-a="add">Add another ${E(nm(p))}</button><button data-a="tei">Show TEI</button>${p._e?'<button data-a="undo">Discard my edit</button>':''}</div><div id="out"></div>
+ <p class="mut">Others with this name: ${P.filter(x=>x.k==p.k&&x!==p).slice(0,40).map(x=>`<a href="#${E(x.id)}" data-p="${E(x.id)}">${x.num||'?'}<small> (v${x.vol})</small></a>`).join(' ')||'none'}</p>`;
+ $('rec').scrollTop=0;if(innerWidth<=760)scrollTo(0,0);for(const b of $('rows').children)b.setAttribute('aria-current',b.dataset.id==id)}
+// ---- TEI out, same mapping as the build script
+const at=o=>Object.entries(o).map(([k,v])=>` ${k}="${E(v)}"`).join(''),xs=v=>v.map(s=>typeof s=='string'?E(s):s.n?`<ref type="note" corresp="${E(s.n.map(i=>'#'+i).join(' '))}"/>`:s.r?`<ref corresp="${E(s.r.map(i=>'#'+i).join(' ')||'#')}" type="relation" n="${E(s.t)}">${xs(s.s)}</ref>`:`<${s.x}${at(s.a)}>${xs(s.s)}</${s.x}>`).join('');
+function tei(p){const o=[`<person xml:id="${E(p.id)}" n="${E(p.n)}">`],ns=new Set;for(const[k,l]of Object.entries(p.f))for(const x of l){const a={...(x.a||{})};JSON.stringify(x.v,(kk,v)=>{if(v&&v.n&&Array.isArray(v.n))v.n.forEach(i=>ns.add(i));return v});
+ if(k=='lemma'||k=='written')o.push(`  <persName${k=='lemma'?' type="lemma"':''}${at(a)}>${xs(x.v)}</persName>`);else if(['sex','bibl','floruit'].includes(k))o.push(`  <${k}${at(a)}>${xs(x.v)}</${k}>`);else o.push(`  <state${k=='state'?'':` type="${k}"`}${at(a)}><note${at(x.na||{})}>${xs(x.v)}</note></state>`)}
+ o.push('</person>');for(const i of ns)if(T[i])o.push(`<note xml:id="${E(i)}"${T[i].n?` n="${E(T[i].n)}"`:''}>${xs(T[i].v)}</note>`);return o.join('\n').replace(/&#39;/g,"'")}
+// ---- form: text with [^1] for notes and [[...]] for links
+function toText(v,f){return v.map(s=>{if(typeof s=='string')return s;if(s.n)return s.n.map(i=>{let k=f.fn.findIndex(x=>x.id==i);if(k<0)k=f.fn.push({id:i,text:T[i]?flat(T[i].v):'',was:T[i]?flat(T[i].v):''})-1;return `[^${k+1}]`}).join('');if(s.r){const t=flat(s.s);f.rel.push({text:t,t:s.t,r:[...s.r],raw:s.s});return `[[${t}]]`}return flat(s.s||[])}).join('')}
+function open(p,isNew){const f=form={id:p.id,isNew,k:p.k,base:p,fn:[],rel:[],v:{}};for(const l of['lemma'])f.v.lemma=lem(p,false),f.v.lemmaEn=lem(p,true);f.v.sex=val(p,'sex');f.v.num=p.num;f.v.vol=p.vol;
+ for(const[k]of FI)f.v[k]=isNew?'':(p.f[k]||[]).map(x=>toText(x.v,f)).join(k=='written'?'\n':' ');f.v.lo=isNew?'':p.d?.[0]??'';f.v.hi=isNew?'':p.d?.[1]??'';f.o={...f.v};f.or=JSON.stringify(f.rel);draw()}
+const TY=['son-of','daughter-of','father-of','mother-of','wife-of','husband-of','brother-of','sister-of','grandson-of','grandfather-of','relative-of','slave-of','freedman-of','same-person-as'];
+function toks(){const t=FI.map(f=>form.v[f[0]]).join('\n');form.links=[...t.matchAll(/\[\[(.+?)\]\]/g)].map(m=>{let r=form.rel.find(x=>x.text==m[1]);if(!r)form.rel.push(r={text:m[1],t:'son-of',r:[]});return r});form.links=[...new Set(form.links)];form.notes=[...new Set([...t.matchAll(/\[\^(\d+)\]/g)].map(m=>+m[1]))];for(const n of form.notes)if(n>form.fn.length&&n<=form.fn.length+50)while(form.fn.length<n)form.fn.push({id:form.id.replace('-person','')+'-new'+(form.fn.length+1),text:'',was:null})}
+function relHtml(){toks();return `<h3>Links to people</h3>${form.links.map((r,i)=>`<div class="rel"><b class="src">${E(r.text)}</b><select id="rt${i}" aria-label="Relationship">${[...new Set([r.t,...TY])].map(t=>`<option ${t==r.t?'selected':''} value="${E(t)}">${E(t.replace(/-/g,' '))}</option>`).join('')}</select><input id="rs${i}" type="search" autocomplete="off" aria-label="Find person" placeholder="${E(r.r.map(x=>M[x]?label(M[x])+', vol. '+M[x].vol:'').filter(Boolean).join('; ')||'Not linked yet: type a name and number')}"><div class="hits" id="rh${i}"></div></div>`).join('')||'<p class="mut">None in this record.</p>'}<h3>Notes</h3>${form.notes.map(n=>form.fn[n-1]?`<label class="f">Note ${n}<textarea rows="2" id="fn-${n}">${E(form.fn[n-1].text)}</textarea></label>`:'').join('')||'<p class="mut">None in this record.</p>'}`}
+function draw(){const f=form,v=f.v;$('rec').innerHTML=`<form id="fm"><h2>${f.isNew?'Add a person':'Correct'} ${E(v.lemmaEn)} ${f.isNew?'':'('+E(v.num)+')'}</h2><p class="mut">Put [[ ]] around a name to link it to a person, and [^1] where a note belongs.</p>
+ ${[['lemma','Name in original language'],['lemmaEn','Name in English'],['num','Number']].map(([k,l])=>`<label class="f">${l}<input data-k="${k}" id="v-${k}" value="${E(v[k])}"></label>`).join('')}
+ <label class="f">Sex<select data-k="sex" id="v-sex">${['F','M','Names'].map(s=>`<option ${v.sex==s?'selected':''}>${s}</option>`).join('')}</select></label>
+ ${FI.map(([k,l,c])=>`<label class="f">${l}${c?` (${c}:)`:''}${k=='written'?', one form per line':''}<textarea rows="${k=='written'?Math.max(1,v[k].split('\n').length):v[k].length>70?3:1}" dir="auto" data-k="${k}" id="v-${k}">${E(v[k])}</textarea></label>`).join('')}
+ <div class="rel"><label class="f">Earliest year, negative for BCE<input type="number" data-k="lo" id="v-lo" value="${E(v.lo)}"></label><label class="f">Latest year<input type="number" data-k="hi" id="v-hi" value="${E(v.hi)}"></label></div>${(f.base.w||[]).some(x=>x.startsWith('Date'))&&!f.isNew&&(v.lo!==''||v.hi!=='')?'<p class="mut">These years are a suggestion read from the printed date. Saving accepts them.</p>':''}
+ <div id="sub">${relHtml()}</div><p id="err" class="warn" role="alert" hidden></p><div class="bar"><button class="go">Save in this browser</button><button type="button" data-a="cancel">Cancel</button></div></form>`;$('rec').scrollTop=0}
+function parse(t){const o=[];let i=0;for(const m of t.matchAll(/\[\[(.+?)\]\]|\[\^(\d+)\]/g)){if(m.index>i)o.push(t.slice(i,m.index));if(m[1]){const r=form.rel.find(x=>x.text==m[1]);o.push({r:r.r,t:r.t,s:r.raw||[m[1]]})}else o.push({n:[form.fn[m[2]-1]?.id].filter(Boolean)});i=m.index+m[0].length}if(i<t.length)o.push(t.slice(i));return o}
+function save(){toks();const f=form,v=f.v,err=[],lo=v.lo===''?null:+v.lo,hi=v.hi===''?null:+v.hi;if(!v.lemmaEn.trim()&&(f.isNew||f.o.lemmaEn))err.push('Add the English name.');if(lo!=null&&hi!=null&&lo>hi)err.push('The earliest year is later than the latest year.');
+ for(const r of f.links)if(!r.r.length&&!r.raw)err.push(`Choose the person that “${r.text}” links to, or remove its brackets.`);
+ if(f.isNew&&P.some(x=>x.k==f.k&&x.vol==f.base.vol&&x.add==f.base.add&&x.num==v.num))err.push('That number is already used for this name in this volume.');
+ if(err.length){$('err').hidden=false;$('err').textContent=err.join(' ');return}
+ const b=f.base,p=f.isNew?{vol:b.vol,g:b.g,add:b.add,k:b.k,id:f.id,n:b.n.replace(/\d+$/,v.num)}:structuredClone(b);p.f=f.isNew?{}:p.f;p.num=v.num;if(!f.isNew)p.n=b.n.replace(/\d+$/,v.num);
+ const keep=(k,val,a)=>{const o=(b.f[k]||[])[0];return[{v:val,...(a?{a}:!f.isNew&&o?.a?{a:o.a}:{}),...(!f.isNew&&o?.na?{na:o.na}:{})}]};
+ // leave a field exactly as it was unless its text or a link changed
+ const same=k=>!f.isNew&&v[k]===f.o[k]&&JSON.stringify(f.rel.slice(0,JSON.parse(f.or).length))===f.or;if(!same('sex'))p.f.sex=keep('sex',[v.sex],{cert:'high'});if(f.isNew||v.lemma!=lem(b,false)||v.lemmaEn!=lem(b,true))p.f.lemma=[{v:[v.lemma]},{v:[v.lemmaEn],a:{'xml:lang':'en'}}];
+ for(const[k]of FI){if(same(k))continue;if(!v[k].trim()){delete p.f[k];continue}if(k=='written')p.f[k]=v[k].split('\n').filter(x=>x.trim()).map((l,i)=>({v:parse(l),...(!f.isNew&&b.f[k]?.[i]?.a?{a:b.f[k][i].a}:{})}));else p.f[k]=keep(k,parse(v[k]))}
+ if(lo!=null||hi!=null){p.d=[lo,hi];if(p.f.floruit&&(f.isNew||String(v.lo)!==String(f.o.lo)||String(v.hi)!==String(f.o.hi)||(b.w||[]).some(x=>x.startsWith('Date')))){const y=n=>(n<0?'-':'')+String(Math.abs(n)).padStart(4,'0'),a={...(p.f.floruit[0].a||{})};delete a.notBefore;delete a.notAfter;if(lo!=null)a.notBefore=y(lo);if(hi!=null)a.notAfter=y(hi);p.f.floruit[0].a=a}}else delete p.d;
+ delete p.w;const notes={};for(const n of f.notes){const x=f.fn[n-1];if(x&&x.text!==x.was)notes[x.id]={id:x.id,n:T[x.id]?.n,v:[x.text]}}
+ ED[p.id]={p,notes};try{localStorage[KEY]=JSON.stringify(ED,(k,v)=>k[0]=='_'?undefined:v)}catch{}apply(ED[p.id]);link();filter();show(p.id)}
+$('rec').addEventListener('submit',e=>{e.preventDefault();save()});
+$('rec').addEventListener('input',e=>{const t=e.target,i=t.id;if(t.dataset.k){form.v[t.dataset.k]=t.value;if(t.tagName=='TEXTAREA')clearTimeout(save.t),save.t=setTimeout(()=>{if(form)$('sub').innerHTML=relHtml()},500)}
+ else if(i.startsWith('fn-'))form.fn[i.slice(3)-1].text=t.value;else if(i.startsWith('rt'))form.links[i.slice(2)].t=t.value;
+ else if(i.startsWith('rs')){const n=i.slice(2),q=nz(t.value).replace(/[()]/g,' ').split(/\s+/).filter(Boolean);$('rh'+n).innerHTML=q.length?P.filter(p=>{const s=nz(nm(p)+' '+lem(p,false));return q.every(w=>/^\d+$/.test(w)?p.num==w:s.includes(w))}).sort((a,b)=>(b.vol==form.base.vol)-(a.vol==form.base.vol)).slice(0,8).map(p=>`<button type="button" data-pick="${n}" data-id="${E(p.id)}">${E(label(p))}, vol. ${p.vol}${p.add?' add.':''} <small class="mut">${E(val(p,'desc').slice(0,60))}</small></button>`).join(''):''}});
+$('rec').addEventListener('click',e=>{const t=e.target.closest('[data-p],[data-a],[data-fn],[data-pick]');if(!t)return;const p=M[cur];
+ if(t.dataset.p){e.preventDefault();location.hash=t.dataset.p}else if(t.dataset.fn){e.preventDefault();$('fn'+t.dataset.fn)?.scrollIntoView({block:'nearest'})}
+ else if(t.dataset.pick){form.links[t.dataset.pick].r=[t.dataset.id];$('sub').innerHTML=relHtml()}
+ else switch(t.dataset.a){case'close':document.body.classList.remove('open');break;case'cancel':show(cur);break;case'edit':open(p);break;
+ case'add':{const n=Math.max(0,...P.filter(x=>x.k==p.k&&x.vol==p.vol&&x.add==p.add).map(x=>+x.num||0))+1,q={...p,id:`Vol-${p.vol}-new-${Date.now().toString(36)}-person`,num:String(n)};open(q,true);break}
+ case'tei':$('out').innerHTML=`<pre></pre>`;$('out').firstChild.textContent=tei(p);break;case'undo':delete ED[cur];try{localStorage[KEY]=JSON.stringify(ED,(k,v)=>k[0]=='_'?undefined:v)}catch{}location.reload()}});
+$('rows').addEventListener('click',e=>{const b=e.target.closest('button');if(b){if(location.hash.slice(1)==b.dataset.id)show(b.dataset.id);else location.hash=b.dataset.id}});
+addEventListener('hashchange',()=>show(decodeURIComponent(location.hash.slice(1))));
+$('more').onclick=()=>{shown+=100;list()};let tm;$('fl').addEventListener('input',filter);$('q').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(filter,120)});
+$('clr').onclick=()=>{for(const e of $('fl').querySelectorAll('input,select'))e.type=='checkbox'?e.checked=false:e.value='';$('q').value='';filter()};
+const get=u=>fetch(u).then(r=>{if(!r.ok)throw Error(u+' '+r.status);return r.json()});
+(async()=>{try{[P,N]=await Promise.all([get('people.json'),get('names.json')]);for(const p of P){M[p.id]=p;idx(p)}for(const e of Object.values(ED))apply(e);link();
+ $('fg').innerHTML='<option value="">Any name origin</option>'+Object.entries(G).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');const c={};for(const p of P){const v=val(p,'provenance');if(/\p{L}/u.test(v))c[v]=(c[v]||0)+1}
+ $('fp').innerHTML='<option value="">Any provenance</option>'+Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<option value="${E(k)}">${E(k)} (${n})</option>`).join('');
+ $('q').value='Alexandra';filter();show(M[decodeURIComponent(location.hash.slice(1))]?decodeURIComponent(location.hash.slice(1)):innerWidth>760?'Vol-1-G_F-d2e168-person':'');
+ for(const n of await get('notes.json'))T[n.id]??=n;for(const e of Object.values(ED))for(const n of Object.values(e.notes||{}))T[n.id]=n;if(cur&&!form)show(cur);}catch(e){$('cnt').textContent='The records did not load: '+e.message}})()
+}</script></body></html>
