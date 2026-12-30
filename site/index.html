@@ -66,7 +66,7 @@ pre{background:var(--soft);padding:12px;overflow:auto;font-size:13px;max-height:
 <article id="rec" aria-live="polite"><p class="mut">Choose a name on the left, or search, then choose a person to see the record.</p></article></main>
 <script>{
 const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const G={B:'Biblical',G:'Greek',L:'Latin',P:'Persian','S-H':'Semitic, Hebrew script','S-G':'Semitic, Greek script',A:'Arabic',I:'Iranian',E:'Egyptian',Ha_Names:'Names with Ha-'};
+const G={B:'Biblical',Ha_Names:'Semitic','S-H':'Semitic/Hebrew','S-G':'Semitic/Greek',G:'Greek',L:'Latin',P:'Persian',I:'Iranian',A:'Arabic',E:'Egyptian'};
 const FI=[['written','Name as written','O'],['desc','Description','Ds'],['findspot','Find','F'],['provenance','Provenance',''],['bibl','Source','S'],['addl-Descr','Explanation','E'],['floruit','Date','D']];
 const nz=s=>s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/ς/g,'σ').replace(/[ʿʾ‘’'`]/g,'');
 // a breathing typed before its letter: show it on the letter
@@ -173,7 +173,9 @@ $('cnt').addEventListener('click',e=>{if(e.target.id=='all'){unpick();filter(tru
 $('nf').addEventListener('input',nav);for(const i of['gx','gc'])$(i).onchange=()=>{try{localStorage['lexicon-group-'+i]=$(i).checked?1:''}catch{}nav()};
 $('more').onclick=()=>{shown+=100;list()};let tm;$('fl').addEventListener('input',filter);$('q').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>{if($('q').value)unpick();filter(true)},120)});
 $('clr').onclick=()=>{for(const e of $('fl').querySelectorAll('input,select'))e.type=='checkbox'?e.checked=false:e.value='';$('q').value='';unpick();filter()};
-const get=u=>fetch(u).then(r=>{if(!r.ok)throw Error(u+' '+r.status);return r.json()});
+// the build fills in V, so a new page never loads data that the browser kept from an older one
+const V='';
+const get=u=>fetch(u+V).then(r=>{if(!r.ok)throw Error(u+' '+r.status);return r.json()});
 (async()=>{try{[P,N]=await Promise.all([get('people.json'),get('names.json')]);for(const p of P){M[p.id]=p;idx(p)}for(const e of Object.values(ED))apply(e);link();names();
  try{for(const i of['gx','gc'])$(i).checked=!!localStorage['lexicon-group-'+i]}catch{}
  $('fg').innerHTML='<option value="">Any name origin</option>'+Object.entries(G).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');const c={};for(const p of P){const v=val(p,'provenance');if(/\p{L}/u.test(v))c[v]=(c[v]||0)+1}
