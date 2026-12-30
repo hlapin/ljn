@@ -2,7 +2,7 @@
 import os,re,sys,glob,json
 from collections import Counter
 import xml.etree.ElementTree as ET
-from tei_json import T,X,canon,person,tei
+from tei_json import T,X,canon,person,tei,nyms,nym
 R=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'xml')
 # a second pointer without its "#" is a known slip in the source; the converter adds it
 def hashes(e):
@@ -10,9 +10,12 @@ def hashes(e):
         c=r.get('corresp')
         if c and c!='#':r.set('corresp',' '.join('#'+i.lstrip('#') for i in c.split()))
     return e
-people=[];bad=[]
+people=[];bad=[];NY=nyms(R)
 for f in sorted(glob.glob(os.path.join(R,'persons','*.xml'))):
-    for p in ET.parse(f).getroot().iter(T+'person'):
+    root=ET.parse(f).getroot()
+    for l in root.iter(T+'listPerson'):
+        if not nym(NY,l.get('corresp')):bad.append(os.path.basename(f)+' points to a name missing from nyms.xml')
+    for p in root.iter(T+'person'):
         people.append(p);j=json.loads(json.dumps(person(p)))
         if canon(ET.fromstring(ET.tostring(tei(j))))!=canon(hashes(p)):bad.append('round trip changes '+j['id'])
 ids=Counter(p.get(X+'id') for p in people);notes={n.get(X+'id') for n in ET.parse(os.path.join(R,'notes.xml')).getroot().iter(T+'note')}

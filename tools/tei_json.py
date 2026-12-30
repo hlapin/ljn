@@ -77,6 +77,18 @@ def canon(e):
         if o and isinstance(o[-1],str):o[-1]=o[-1].rstrip()
         return [i for i in o if i!='']
     return (sorted(e.attrib.items()),sorted(c(x) for x in e))
+def nyms(folder):
+    """Class and gender of each name in nyms.xml: {name id: (class, 'F', 'M' or '')}, also keyed by the id's final number"""
+    d={}
+    for n in ET.parse(os.path.join(folder,'nyms.xml')).getroot().iter(T+'nym'):
+        t=n.get('type');t=t[4:] if t.startswith('Add-') else t
+        m=re.fullmatch(r'(.+)_([MF])',t);i=n.get(X+'id')
+        d[i]=d[i.rsplit('-',1)[1]]=(m[1],m[2]) if m else (t,'')
+    return d
+def nym(d,pointer):
+    # one name file has the two halves of its id in the other order, so fall back on the number
+    i=(pointer or '').split('#')[-1]
+    return d.get(i) or d.get(i.rsplit('-',1)[-1])
 def load(folder):
     """Read xml/ into {'names': [...], 'notes': {...}}"""
     names=[]
