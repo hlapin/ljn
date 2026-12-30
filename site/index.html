@@ -16,7 +16,19 @@ button{cursor:pointer}button.go{background:var(--head);color:#fff;border-color:v
 #q{width:100%;color:var(--ink);font-size:18px}
 #fl{display:flex;flex-wrap:wrap;gap:8px;padding:12px 20px;border-bottom:1px solid var(--line);background:var(--soft);align-items:center}
 #fl input[type=number]{width:100px}#fl label{display:flex;gap:6px;align-items:center;font-size:14px}#fl label input[type=checkbox]{min-height:0;width:18px;height:18px}
-main{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
+main{display:grid;grid-template-columns:270px minmax(0,2fr) minmax(0,3fr)}
+#nav{border-inline-end:1px solid var(--line);position:sticky;top:0;align-self:start;height:100vh;display:flex;flex-direction:column}
+#nh{padding:12px 14px 10px;border-bottom:1px solid var(--line)}#nh h2{font-size:18px;margin-bottom:8px}#nf{width:100%}
+#nh fieldset{border:0;padding:0;margin:8px 0 0;display:flex;gap:0 14px;flex-wrap:wrap;align-items:center;font-size:14px}#nh legend{float:left;padding:0;white-space:nowrap;color:var(--mut)}
+#nh label{display:flex;gap:6px;align-items:center;min-height:30px}#nh input[type=checkbox]{min-height:0;width:18px;height:18px;margin:0;flex:none}#nc{margin:4px 0 0}
+#names{overflow:auto;flex:1;padding-bottom:20px}
+#names button{display:flex;gap:8px;align-items:baseline;width:100%;text-align:start;border:0;border-radius:0;padding:5px 14px;min-height:34px;content-visibility:auto;contain-intrinsic-size:auto 34px}
+#names button:hover{background:var(--soft)}#names button[aria-current=true]{background:var(--soft);box-shadow:inset 4px 0 var(--link);font-weight:600}
+#names button:focus-visible,#names summary:focus-visible{outline-offset:-3px}
+#names .lem{color:var(--mut);font-weight:400}#names i{font-style:normal;margin-inline-start:auto;color:var(--mut);font-size:13px;font-weight:400}
+#names summary{padding:7px 14px;cursor:pointer;font-weight:600;font-size:15px;background:var(--soft);border-bottom:1px solid var(--line)}#names summary i{margin-inline-start:6px}
+#names details details summary{padding-inline-start:28px;background:var(--bg);font-weight:400}#names details button{padding-inline-start:30px}#names details details button{padding-inline-start:46px}
+#nt{display:none}#all{min-height:32px;padding:2px 10px;margin-inline-start:8px}
 #list{border-inline-end:1px solid var(--line)}
 #cnt{padding:10px 20px;margin:0;color:var(--mut);font-size:14px}
 #rows button{display:block;width:100%;text-align:start;border:0;border-top:1px solid var(--line);border-radius:0;padding:9px 20px}
@@ -35,7 +47,8 @@ form label.f{display:block;margin:12px 0 0;font-size:14px;color:var(--mut)}form 
 .rel{border:1px solid var(--line);padding:10px;border-radius:4px;margin:8px 0;display:grid;grid-template-columns:1fr 1fr;gap:8px}.rel b,.rel .hits{grid-column:1/-1}.hits button{display:block;width:100%;text-align:start;min-height:36px;padding:5px 10px}
 pre{background:var(--soft);padding:12px;overflow:auto;font-size:13px;max-height:420px}
 #close{display:none}
-@media(max-width:760px){main{display:block}#list{border:0}#rec{display:none;position:static;max-height:none;padding:16px}body.open #rec{display:block}body.open #list,body.open #fl{display:none}#close{display:inline-block}dl{grid-template-columns:1fr;gap:2px}dd{margin-bottom:8px}.rel{grid-template-columns:1fr}}
+@media(max-width:1100px){main{grid-template-columns:210px minmax(0,2fr) minmax(0,3fr)}}
+@media(max-width:760px){main{display:block}#nt{display:block;width:calc(100% - 32px);margin:12px 16px 0}#nav{display:none;position:static;height:70vh;border:0;border-bottom:1px solid var(--line)}body.names #nav{display:flex}body.open #nav,body.open #nt{display:none}#names button{min-height:44px}#list{border:0}#rec{display:none;position:static;max-height:none;padding:16px}body.open #rec{display:block}body.open #list,body.open #fl{display:none}#close{display:inline-block}dl{grid-template-columns:1fr;gap:2px}dd{margin-bottom:8px}.rel{grid-template-columns:1fr}}
 </style></head><body>
 <header><h1>Lexicon of Jewish Names</h1><p>Prototype built from the TEI files. Edits stay in this browser and nothing is sent to GitHub.</p>
 <input id="q" type="search" placeholder="Search a name, place, source or description in any script" aria-label="Search" autocomplete="off"></header>
@@ -46,8 +59,11 @@ pre{background:var(--soft);padding:12px;overflow:auto;font-size:13px;max-height:
 <label>From <input id="d1" type="number" placeholder="-100"></label><label>to <input id="d2" type="number" placeholder="70"></label>
 <label><input id="fr" type="checkbox">Has family links</label><label><input id="fw" type="checkbox">Needs checking</label><label><input id="fe" type="checkbox">Edited here</label>
 <button id="clr" type="button">Clear</button></div>
-<main><section id="list"><p id="cnt" role="status">Loading the records…</p><div id="rows"></div><button id="more" hidden>Show 100 more</button></section>
-<article id="rec" aria-live="polite"><p class="mut">Choose a person from the list to see the record.</p></article></main>
+<main><button id="nt" type="button" aria-expanded="false" aria-controls="nav">Browse names</button>
+<nav id="nav" aria-label="Names"><div id="nh"><h2>Names</h2><input id="nf" type="search" placeholder="Find a name" aria-label="Find a name in the list" autocomplete="off">
+<fieldset><legend>Group by</legend><label><input id="gx" type="checkbox">Gender</label><label><input id="gc" type="checkbox">Class</label></fieldset><p id="nc" class="mut" role="status"></p></div><div id="names"></div></nav>
+<section id="list"><p id="cnt" role="status">Loading the records…</p><div id="rows"></div><button id="more" hidden>Show 100 more</button></section>
+<article id="rec" aria-live="polite"><p class="mut">Choose a name on the left, or search, then choose a person to see the record.</p></article></main>
 <script>{
 const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const G={B:'Biblical',G:'Greek',L:'Latin',P:'Persian','S-H':'Semitic, Hebrew script','S-G':'Semitic, Greek script',A:'Arabic',I:'Iranian',E:'Egyptian',Ha_Names:'Names with Ha-'};
@@ -57,7 +73,7 @@ const nz=s=>s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/ς/g
 const fx=s=>s.replace(/(?<!\p{L}\p{M}*)([\u0313\u0314\u0300\u0301]+)(\p{L})/gu,'$2$1').normalize('NFC');
 const flat=v=>v.map(s=>typeof s=='string'?s:flat(s.s||[])).join('');
 const KEY='lexicon-proto-edits';let ED={};try{ED=JSON.parse(localStorage[KEY]||'{}')}catch{}
-let P=[],N=[],T={},M={},IN={},hits=[],shown=100,cur=null,form=null;
+let P=[],N=[],T={},M={},IN={},hits=[],shown=100,cur=null,form=null,nk=null,order=[],have=[],NI={};const openG=new Set;
 const lem=(p,en)=>{const l=(p.f.lemma||[]).find(x=>((x.a||{})['xml:lang']=='en')==en);return l?flat(l.v):''};
 const nm=p=>lem(p,true)||N[p.k]?.label||'(no name)';
 const label=p=>nm(p)+' ('+(p.num||'?')+')';
@@ -68,11 +84,30 @@ const idx=p=>{p._s=nz([nm(p),lem(p,false),p.num,...FI.map(f=>val(p,f[0]))].join(
 const link=()=>{IN={};for(const p of P)for(const r of allRels(p))for(const i of r.r)(IN[i]??=[]).push([p.id,flat(r.s)])};
 const dt=d=>{const y=n=>n<0?-n+' BCE':n+' CE';return !d?'':d[0]==null?'before '+y(d[1]):d[1]==null?'after '+y(d[0]):d[0]==d[1]?y(d[0]):y(d[0])+' to '+y(d[1])};
 function apply(e){for(const n of Object.values(e.notes||{}))T[n.id]=n;const p=e.p;p._e=1;if(M[p.id]){const i=P.indexOf(M[p.id]);P[i]=p}else{const i=P.findLastIndex(x=>x.k==p.k);P.splice(i+1,0,p)}M[p.id]=p;idx(p)}
-function filter(){const q=nz($('q').value).split(/\s+/).filter(Boolean),a=$('d1').value,b=$('d2').value;
- hits=P.filter(p=>(!$('fs').value||val(p,'sex')==$('fs').value)&&(!$('fv').value||p.vol==$('fv').value)&&(!$('fg').value||p.g==$('fg').value)&&(!$('fp').value||val(p,'provenance')==$('fp').value)&&(!$('fr').checked||p._r)&&(!$('fw').checked||p.w)&&(!$('fe').checked||p._e)&&((a===''&&b==='')||(p.d&&(a===''||(p.d[1]??9999)>=+a)&&(b===''||(p.d[0]??-9999)<=+b)))&&q.every(w=>p._s.includes(w)));
+function filter(keep){const q=nz($('q').value).split(/\s+/).filter(Boolean),a=$('d1').value,b=$('d2').value;
+ const base=P.filter(p=>(!$('fs').value||val(p,'sex')==$('fs').value)&&(!$('fv').value||p.vol==$('fv').value)&&(!$('fg').value||p.g==$('fg').value)&&(!$('fp').value||val(p,'provenance')==$('fp').value)&&(!$('fr').checked||p._r)&&(!$('fw').checked||p.w)&&(!$('fe').checked||p._e)&&((a===''&&b==='')||(p.d&&(a===''||(p.d[1]??9999)>=+a)&&(b===''||(p.d[0]??-9999)<=+b))));
+ hits=base.filter(p=>(nk==null||p.k==nk)&&q.every(w=>p._s.includes(w)));
+ if(keep!==true){have=[];for(const p of base)have[p.k]=(have[p.k]||0)+1;nav()}
+ if(!q.length&&nk==null)hits.sort((a,b)=>N[a.k].at-N[b.k].at);
  if(q.length){const r=p=>{const n=nz(nm(p)),o=nz(lem(p,false));return n==q[0]||o==q[0]?0:n.startsWith(q[0])||o.startsWith(q[0])?1:2};hits=hits.map(p=>[r(p),p]).sort((x,y)=>x[0]-y[0]).map(x=>x[1])}
  shown=100;list()}
-function list(){$('cnt').textContent=hits.length.toLocaleString()+' of '+P.length.toLocaleString()+' people';
+// ---- names panel: every name in nyms.xml, with its class and gender from there
+const SX={F:'Female',M:'Male','':'No gender given'};
+function names(){const co=new Intl.Collator('en');N.forEach((n,k)=>{const i=n.label.indexOf('-');n.en=i<0?n.label:n.label.slice(0,i);n.o=i<0?'':n.label.slice(i+1);if(n.o==n.en)n.o='';n.s=nz(n.label);n.key=nz(n.en).replace(/^[^\p{L}]+/u,'');NI[n.id]=k});
+ order=N.map((n,k)=>k).sort((a,b)=>co.compare(N[a].key,N[b].key)||a-b);order.forEach((k,i)=>N[k].at=i)}
+function nav(){const q=nz($('nf').value.trim()),ks=order.filter(k=>have[k]&&N[k].s.includes(q)),by=[];
+ if($('gx').checked)by.push(['x',SX]);if($('gc').checked)by.push(['c',G]);
+ const row=k=>`<button type="button" data-k="${k}" aria-current="${k==nk}"><span><bdi>${E(fx(N[k].en))}</bdi>${N[k].o?` <span class="lem"><bdi>${E(fx(N[k].o))}</bdi></span>`:''}</span><i>${have[k]}</i></button>`;
+ const tree=(l,d,path)=>{if(d==by.length)return l.map(row).join('');const[f,T]=by[d];
+  return[...new Set([...Object.keys(T),...l.map(k=>N[k][f])])].map(v=>{const m=l.filter(k=>N[k][f]==v),id=path+f+v+'/';return m.length?`<details data-g="${E(id)}" ${q||openG.has(id)?'open':''}><summary>${E(T[v]||v||'No class given')} <i>${m.length.toLocaleString()}</i></summary>${tree(m,d+1,id)}</details>`:''}).join('')};
+ $('names').innerHTML=tree(ks,0,'');$('nc').textContent=(ks.length<N.length?ks.length.toLocaleString()+' of ':'')+N.length.toLocaleString()+' names'}
+function mark(){for(const b of $('names').querySelectorAll('button'))b.setAttribute('aria-current',b.dataset.k==nk)}
+function pick(k){nk=k;$('q').value='';if(!have[k])for(const e of $('fl').querySelectorAll('input,select'))e.type=='checkbox'?e.checked=false:e.value='';
+ filter(!!have[k]);mark();menu(false);document.body.classList.remove('open');if(!form&&innerWidth>760&&hits[0])show(hits[0].id)}
+function unpick(){if(nk==null)return;nk=null;mark();if(NI[decodeURIComponent(location.hash.slice(1))]!=null)history.replaceState(null,'',location.pathname+location.search)}
+function menu(on){document.body.classList.toggle('names',on);$('nt').setAttribute('aria-expanded',on)}
+function go(h){if(NI[h]!=null)pick(NI[h]);else show(h)}
+function list(){$('cnt').innerHTML=nk==null?hits.length.toLocaleString()+' of '+P.length.toLocaleString()+' people':`${hits.length.toLocaleString()} ${hits.length==1?'person':'people'} under <b><bdi>${E(fx(N[nk].en))}</bdi></b><button id="all" type="button">Show all names</button>`;
  $('rows').innerHTML=hits.slice(0,shown).map(p=>`<button data-id="${E(p.id)}" aria-current="${p.id==cur}"><b>${E(label(p))}</b> <span class="lem"><bdi>${E(fx(lem(p,false)))}</bdi></span>${p._e?' · edited':''}<small>Vol. ${p.vol} · ${E([val(p,'desc'),val(p,'findspot'),val(p,'provenance'),val(p,'floruit')].filter(x=>/[\p{L}\p{N}]/u.test(x)).join(' · ')||'no details')}</small></button>`).join('');
  $('more').hidden=hits.length<=shown}
 function html(v,fn){return v.map(s=>{if(typeof s=='string')return E(fx(s));if(s.n)return s.n.map(i=>{let k=fn.indexOf(i);if(k<0)k=fn.push(i)-1;return `<sup><a href="#fn" data-fn="${k}">${k+1}</a></sup>`}).join('');
@@ -131,13 +166,18 @@ $('rec').addEventListener('click',e=>{const t=e.target.closest('[data-p],[data-a
  case'add':{const n=Math.max(0,...P.filter(x=>x.k==p.k&&x.vol==p.vol&&x.add==p.add).map(x=>+x.num||0))+1,q={...p,id:`Vol-${p.vol}-new-${Date.now().toString(36)}-person`,num:String(n)};open(q,true);break}
  case'tei':$('out').innerHTML=`<pre></pre>`;$('out').firstChild.textContent=tei(p);break;case'undo':delete ED[cur];try{localStorage[KEY]=JSON.stringify(ED,(k,v)=>k[0]=='_'?undefined:v)}catch{}location.reload()}});
 $('rows').addEventListener('click',e=>{const b=e.target.closest('button');if(b){if(location.hash.slice(1)==b.dataset.id)show(b.dataset.id);else location.hash=b.dataset.id}});
-addEventListener('hashchange',()=>show(decodeURIComponent(location.hash.slice(1))));
-$('more').onclick=()=>{shown+=100;list()};let tm;$('fl').addEventListener('input',filter);$('q').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(filter,120)});
-$('clr').onclick=()=>{for(const e of $('fl').querySelectorAll('input,select'))e.type=='checkbox'?e.checked=false:e.value='';$('q').value='';filter()};
+addEventListener('hashchange',()=>go(decodeURIComponent(location.hash.slice(1))));
+$('names').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const h=N[b.dataset.k].id;if(decodeURIComponent(location.hash.slice(1))==h)go(h);else location.hash=h});
+$('names').addEventListener('toggle',e=>{const g=e.target.dataset.g;if(g&&!$('nf').value.trim())e.target.open?openG.add(g):openG.delete(g)},true);
+$('cnt').addEventListener('click',e=>{if(e.target.id=='all'){unpick();filter(true)}});$('nt').onclick=()=>menu(!document.body.classList.contains('names'));
+$('nf').addEventListener('input',nav);for(const i of['gx','gc'])$(i).onchange=()=>{try{localStorage['lexicon-group-'+i]=$(i).checked?1:''}catch{}nav()};
+$('more').onclick=()=>{shown+=100;list()};let tm;$('fl').addEventListener('input',filter);$('q').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>{if($('q').value)unpick();filter(true)},120)});
+$('clr').onclick=()=>{for(const e of $('fl').querySelectorAll('input,select'))e.type=='checkbox'?e.checked=false:e.value='';$('q').value='';unpick();filter()};
 const get=u=>fetch(u).then(r=>{if(!r.ok)throw Error(u+' '+r.status);return r.json()});
-(async()=>{try{[P,N]=await Promise.all([get('people.json'),get('names.json')]);for(const p of P){M[p.id]=p;idx(p)}for(const e of Object.values(ED))apply(e);link();
+(async()=>{try{[P,N]=await Promise.all([get('people.json'),get('names.json')]);for(const p of P){M[p.id]=p;idx(p)}for(const e of Object.values(ED))apply(e);link();names();
+ try{for(const i of['gx','gc'])$(i).checked=!!localStorage['lexicon-group-'+i]}catch{}
  $('fg').innerHTML='<option value="">Any name origin</option>'+Object.entries(G).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');const c={};for(const p of P){const v=val(p,'provenance');if(/\p{L}/u.test(v))c[v]=(c[v]||0)+1}
  $('fp').innerHTML='<option value="">Any provenance</option>'+Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<option value="${E(k)}">${E(k)} (${n})</option>`).join('');
- $('q').value='Alexandra';filter();show(M[decodeURIComponent(location.hash.slice(1))]?decodeURIComponent(location.hash.slice(1)):innerWidth>760?'Vol-1-G_F-d2e168-person':'');
+ const h=decodeURIComponent(location.hash.slice(1));if(M[h])nk=M[h].k;filter();go(h);
  for(const n of await get('notes.json'))T[n.id]??=n;for(const e of Object.values(ED))for(const n of Object.values(e.notes||{}))T[n.id]=n;if(cur&&!form)show(cur);}catch(e){$('cnt').textContent='The records did not load: '+e.message}})()
 }</script></body></html>

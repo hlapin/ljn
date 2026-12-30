@@ -1,7 +1,7 @@
 """Build the static site: python3 tools/build.py [output folder]"""
 import json,re,unicodedata,sys,os,shutil
 from collections import Counter,defaultdict
-from tei_json import load
+from tei_json import load,nyms,nym
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));OUT=sys.argv[1] if len(sys.argv)>1 else os.path.join(ROOT,'_site')
 D=load(os.path.join(ROOT,'xml'));norm=lambda s:''.join(c for c in unicodedata.normalize('NFD',s.lower()) if c.isalpha())
 flat=lambda ss:''.join(s if isinstance(s,str) else flat(s.get('s',[])) for s in ss)
@@ -71,8 +71,11 @@ for p in P:
     if 'state' in p['f']:w.append('Flagged during conversion as a probable problem in the source');C['flagged prob-in-source']+=1
     if w:p['w']=w
 print(dict(C));print(len(P),'people,',sum('w' in p for p in P),'to check')
+NY=nyms(os.path.join(ROOT,'xml'))
+def name(N):
+    c,x=nym(NY,N['nym']) or ('','');return {'label':N['label'],'id':N['id'],'nym':N['nym'],'c':c,'x':x}
 os.makedirs(OUT,exist_ok=True);shutil.copy(os.path.join(ROOT,'site','index.html'),OUT)
 L=lambda a:'[\n'+',\n'.join(json.dumps(x,ensure_ascii=False,separators=(',',':')) for x in a)+'\n]'
 used={i for p in P for f in p['f'].values() for x in f for i in re.findall(r'"([^"]*ftn[^"]*)"',json.dumps(x['v']))}
-open(os.path.join(OUT,'people.json'),'w',encoding='utf-8').write(L(P));open(os.path.join(OUT,'names.json'),'w',encoding='utf-8').write(L([{'label':N['label'],'id':N['id'],'nym':N['nym']} for N in D['names']]))
+open(os.path.join(OUT,'people.json'),'w',encoding='utf-8').write(L(P));open(os.path.join(OUT,'names.json'),'w',encoding='utf-8').write(L([name(N) for N in D['names']]))
 open(os.path.join(OUT,'notes.json'),'w',encoding='utf-8').write(L([{'id':k,**v} for k,v in D['notes'].items() if k in used]))

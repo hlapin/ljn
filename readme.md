@@ -76,6 +76,7 @@ CTS links to documents available in epidoc/tei?
 The website is built from `xml/`. Corrections made in its form stay in the browser where they were typed and do not change the files here.
 
 - `site/index.html`: the page
+- `xml/nyms.xml`: the list of names; the class and gender in each `type` group the names panel
 - `tools/check.py`: checks ids, pointers and the TEI/JSON conversion
 - `tools/build.py`: turns the TEI into the JSON that the page loads
 
